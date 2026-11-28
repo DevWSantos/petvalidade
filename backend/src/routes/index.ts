@@ -1,0 +1,27 @@
+import { Router } from 'express';
+import { controllers } from '../container';
+import { authenticate, authorize } from '../middlewares/authMiddleware';
+
+export const router = Router();
+router.get('/health', (_req, res) => { res.json({ status: 'ok', service: 'petvalidade-api', timestamp: new Date().toISOString() }); });
+router.post('/auth/login', controllers.auth.login);
+router.get('/auth/me', authenticate, controllers.auth.me);
+router.post('/auth/lgpd-consent', authenticate, controllers.auth.acceptLgpd);
+router.get('/users', authenticate, authorize('ADMIN'), controllers.users.list);
+router.post('/users', authenticate, authorize('ADMIN'), controllers.users.create);
+router.patch('/users/:id', authenticate, authorize('ADMIN'), controllers.users.update);
+router.get('/products', authenticate, controllers.products.list);
+router.get('/products/barcode/:code', authenticate, controllers.products.findByBarcode);
+router.post('/products', authenticate, controllers.products.create);
+router.post('/products/import', authenticate, authorize('ADMIN', 'LEADER'), controllers.products.bulkImport);
+router.put('/products/:id', authenticate, authorize('ADMIN', 'LEADER'), controllers.products.update);
+router.get('/batches/dashboard', authenticate, controllers.batches.dashboard);
+router.get('/batches', authenticate, controllers.batches.list);
+router.post('/batches', authenticate, controllers.batches.create);
+router.patch('/batches/:id', authenticate, controllers.batches.update);
+router.post('/batches/:id/increment', authenticate, controllers.batches.increment);
+router.post('/audits', authenticate, controllers.audits.performAudit);
+router.get('/audits', authenticate, authorize('ADMIN', 'LEADER'), controllers.audits.listPhysicalAudits);
+router.get('/audit-logs', authenticate, authorize('ADMIN', 'LEADER'), controllers.audits.listSystemLogs);
+router.get('/reports/analytics', authenticate, authorize('ADMIN', 'LEADER'), controllers.reports.analytics);
+router.get('/reports/expirations', authenticate, authorize('ADMIN', 'LEADER'), controllers.reports.expirationReport);

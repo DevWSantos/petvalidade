@@ -1,0 +1,18 @@
+# Segredos e certificados locais (NUNCA subir para o Git)
+.env
+certs/
+
+# Dependências e builds compilados
+node_modules/
+dist/
+build/
+
+# Backups, compactados e logs
+*.zip
+*.log
+*.sql.gz
+
+# Arquivos de sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/

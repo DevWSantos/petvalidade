@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: petvalidade-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: petvalidade
+      POSTGRES_USER: petadmin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-petsecret_change_me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petadmin -d petvalidade"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: petvalidade-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgres://petadmin:${DB_PASSWORD:-petsecret_change_me}@postgres:5432/petvalidade
+      JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-por-uma-string-aleatoria-com-32-caracteres}
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGIN: "*"
+    ports:
+      - "3001:3001"
+
+  frontend:
+    build: ./frontend
+    container_name: petvalidade-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+
+volumes:
+  pgdata:
