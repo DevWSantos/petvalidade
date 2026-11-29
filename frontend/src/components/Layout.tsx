@@ -12,6 +12,7 @@ import {
   Users
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { InstallPwaBanner } from './InstallPwaBanner';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout, acceptLgpd } = useAuth();
@@ -88,6 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8 max-w-7xl w-full mx-auto">
+        <InstallPwaBanner />
         {user && !user.lgpd_consent_at && (
           <div className="no-print mb-5 p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
